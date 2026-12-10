@@ -151,3 +151,13 @@ test('tool search and categories work without losing access to workspaces',async
  await expect(page.locator('nav.cards [data-panel=vault]')).toBeVisible();await expect(page.locator('nav.cards [data-panel=create]')).toBeHidden();
  await page.locator('[data-filter=all]').click();await page.locator('nav.cards [data-panel=create]').click();await expect(page.locator('#create')).toBeVisible();
 });
+
+test('PDF renderer loads only when a reading tool needs it',async({page})=>{
+ expect(await page.evaluate(()=>typeof window.pdfjsLib)).toBe('undefined');
+ await page.locator('nav.cards [data-panel=read]').click();
+ const d=await PDFLib.PDFDocument.create();d.addPage().drawText('Lazy PDF test');
+ await page.locator('#readFile').setInputFiles({name:'lazy.pdf',mimeType:'application/pdf',buffer:Buffer.from(await d.save())});
+ await page.locator('#readRun').click();
+ await expect(page.locator('#readText')).toHaveValue(/Lazy PDF test/);
+ expect(await page.evaluate(()=>typeof window.pdfjsLib)).toBe('object');
+});
