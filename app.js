@@ -2,7 +2,7 @@
   'use strict';
 
   const MAX_FILE_SIZE = 40 * 1024 * 1024;
-  const PDFJS_VERSION = '3.4.120';
+  const PDFJS_VERSION = '6.5.438';
   const LOCAL_SIGNATURE_KEY = 'pdf-signer-pro.signature.v2';
   const MIN_ZOOM = 0.25;
   const MAX_ZOOM = 3;
@@ -50,7 +50,7 @@
 
   const refs = {};
 
-  document.addEventListener('DOMContentLoaded', init);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded', init);else init();
 
   function init() {
     cacheRefs();
@@ -61,7 +61,7 @@
       return;
     }
 
-    window.pdfjsLib.GlobalWorkerOptions.workerSrc = './pdf.worker.min.js?v=2.1.1';
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = './docs/pdf-engine/pdf.worker.min.mjs';
 
     configureSignatureCanvas();
     bindEvents();
