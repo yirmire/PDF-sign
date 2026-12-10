@@ -1,7 +1,7 @@
 # Yirmire Docs 3.0 — beta experimental
 
 ## Executar localmente
-Na raiz do repositório, execute `bash scripts/install-ocr.sh` e depois `python3 -m http.server 8080`. Abra http://localhost:8080/docs/. O editor original permanece em /index.html. Para testar a distribuição, use o artefato gerado pelo workflow Docs browser tests. Não abra arquivos sensíveis nesta fase.
+Na raiz do repositório, execute `bash scripts/install-ocr.sh` e `bash scripts/install-pdf-engine.sh` e depois `python3 -m http.server 8080`. Abra http://localhost:8080/docs/. O editor original permanece em /index.html. Para testar a distribuição, use o artefato gerado pelo workflow Docs browser tests. Não abra arquivos sensíveis nesta fase.
 
 ## Ferramentas
 Organização de PDFs, scanner JPEG/PNG, perspectiva manual, OCR em português, extração de texto de PDFs, análise de datas/valores, comparação textual, quatro modelos de documentos com marca, SmartFlow, calendário ICS, cofre portátil YDV1, remoção por rasterização. O OCR precisa dos componentes provisionados no build. O cache offline pode ser removido pelo navegador.
@@ -10,7 +10,7 @@ Organização de PDFs, scanner JPEG/PNG, perspectiva manual, OCR em português, 
 Processamento local; hospedagem pode registrar acessos. Perfil opcional em localStorage sem criptografia; exclusão na interface. Cofre AES-GCM/PBKDF2 sem recuperação de senha, não substitui backup. Redação rasteriza todas as páginas e remove recursos interativos, mas exige revisão visual. Assinaturas são visuais, não certificadas. PDF copiado pode perder recursos e assinaturas digitais. Fontes padrão têm limitações de caracteres. Não há promessa de eliminação segura de dados da memória ou do disco.
 
 ## Portões de lançamento
-- Migrar PDF.js 3.4.120 para versão suportada e corrigida; isEvalSupported:false é mitigação, não atualização.
+- Validar migração da central para PDF.js 6.5.438; migrar também o editor original 3.4.120 antes da produção.
 - Revisar CSP, dependências OCR e licenças, origem compartilhada no GitHub Pages, armazenamento, cache e atualizações.
 - Testar exportações, arquivos inválidos e grandes, OCR e perspectiva em fotos reais, dispositivos físicos e editor original.
 - Revisão independente de criptografia e remoção de dados.
