@@ -15,5 +15,5 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --ignore-scripts @playwright/test@1.58.2
       - run: npx playwright install --with-deps chromium
-      - run: node --check docs/privacy.js && node --check docs/vault.js && node --check docs/profile.js && node --check docs/smart.js && node --check docs/reminders.js && node --check docs/read.js && node --check docs/scan.js && node --check docs/docs.js && node --check app.js && node --check sw.js
+      - run: node --check docs/sw.js && node --check docs/offline.js && node --check docs/privacy.js && node --check docs/vault.js && node --check docs/profile.js && node --check docs/smart.js && node --check docs/reminders.js && node --check docs/read.js && node --check docs/scan.js && node --check docs/docs.js && node --check app.js && node --check sw.js
       - run: npx playwright test --config=playwright.config.cjs
