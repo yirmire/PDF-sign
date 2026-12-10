@@ -125,3 +125,18 @@ test('docs shell reloads offline and generates PDF locally',async({page,context}
  await context.setOffline(true);
  try{await page.reload();await page.locator('nav.cards [data-panel=merge]').click();await page.locator('#pdfs').setInputFiles({name:'offline.pdf',mimeType:'application/pdf',buffer:await fixture(1)});await page.locator('#mergeRun').click();expect((await output(page)).getPageCount()).toBe(1)}finally{await context.setOffline(false)}
 });
+
+test('perspective corrects a synthetic quadrilateral',async({page})=>{
+ await page.locator('nav.cards [data-panel=perspective]').click();
+ const png=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=200;c.height=200;const x=c.getContext('2d');x.fillStyle='black';x.fillRect(0,0,200,200);x.fillStyle='white';x.beginPath();x.moveTo(30,20);x.lineTo(170,35);x.lineTo(160,180);x.lineTo(40,165);x.closePath();x.fill();return c.toDataURL('image/png').split(',')[1]});
+ await page.locator('#perspectiveFile').setInputFiles({name:'quad.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});await page.locator('#perspectiveOpen').click();await expect(page.locator('#perspectiveCanvas')).toBeVisible();
+ const inputs=page.locator('#perspectiveFields input');for(const [i,v] of [30,20,170,35,160,180,40,165].entries())await inputs.nth(i).fill(String(v/199*100));
+ await page.locator('#perspectiveApply').click();await expect(page.locator('#perspectiveResult')).toBeVisible();expect(await page.locator('#perspectiveResult').evaluate(c=>c.getContext('2d').getImageData(Math.floor(c.width/2),Math.floor(c.height/2),1,1).data[0])).toBe(255);
+});
+test('OCR recognizes printed Portuguese and transfers text',async({page})=>{
+ test.setTimeout(120000);
+ await page.locator('nav.cards [data-panel=ocr]').click();
+ const png=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=1100;c.height=260;const x=c.getContext('2d');x.fillStyle='white';x.fillRect(0,0,c.width,c.height);x.fillStyle='black';x.font='48px Arial';x.fillText('DOCUMENTO DE TESTE',35,90);x.fillText('Pagamento realizado',35,170);return c.toDataURL('image/png').split(',')[1]});
+ await page.locator('#ocrFile').setInputFiles({name:'ocr.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});await page.locator('#ocrRun').click();
+ await expect(page.locator('#ocrText')).toHaveValue(/DOCUMENTO DE TESTE/i,{timeout:100000});await page.locator('#ocrToSmart').click();await expect(page.locator('#smartText')).toHaveValue(/DOCUMENTO DE TESTE/i);
+});
