@@ -44,3 +44,41 @@ test('local text extraction and clear',async({page})=>{
  await page.locator('#readRun').click();await expect(page.locator('#readText')).toHaveValue(/Teste de leitura local/);
  await page.locator('#readClear').click();await expect(page.locator('#readText')).toHaveValue('');
 });
+
+test('smart analysis finds valid dates and currency and compares paragraphs',async({page})=>{
+ await page.locator('nav.cards [data-panel=smart]').click();
+ await page.locator('#smartText').fill('Valor R$ 1.500,00\nData 15/01/2027\nData inválida 31/02/2027');
+ await page.locator('#smartAnalyze').click();
+ await expect(page.locator('#smartFindings')).toContainText('R$ 1.500,00');
+ await expect(page.locator('#smartFindings')).toContainText('15/01/2027');
+ await expect(page.locator('#smartFindings')).not.toContainText('31/02/2027');
+ await page.locator('#smartRevision').fill('Valor R$ 1.800,00\nData 15/01/2027');
+ await page.locator('#smartCompare').click();
+ await expect(page.locator('#smartDiff')).toContainText('R$ 1.500,00');
+ await expect(page.locator('#smartDiff')).toContainText('R$ 1.800,00');
+});
+test('reminder exports a calendar event with correct date',async({page})=>{
+ const fs=require('node:fs/promises');
+ await page.locator('nav.cards [data-panel=reminders]').click();
+ await page.locator('#reminderTitle').fill('Renovar certificado');
+ await page.locator('#reminderDate').fill('2027-02-01');
+ await page.locator('#reminderLead').fill('7');
+ const pending=page.waitForEvent('download');
+ await page.locator('#reminderForm button[type=submit]').click();
+ const download=await pending;
+ const text=await fs.readFile(await download.path(),'utf8');
+ expect(text).toContain('DTSTART;VALUE=DATE:20270125');
+ expect(text).toContain('DTEND;VALUE=DATE:20270126');
+ expect(text).toContain('SUMMARY:Renovar certificado');
+});
+test('profile requires manual save and can be deleted',async({page})=>{
+ await page.locator('nav.cards [data-panel=create]').click();
+ await page.locator('#issuer').fill('João Silva');await page.locator('#city').fill('Nova Friburgo');await page.locator('#docBrand').fill('Marca teste');
+ expect(await page.evaluate(()=>localStorage.getItem('yirmire-docs-profile-v1'))).toBeNull();
+ await page.locator('#profileSave').click();await page.reload();
+ await page.locator('nav.cards [data-panel=create]').click();
+ await page.locator('#profileLoad').click();await expect(page.locator('#issuer')).toHaveValue('João Silva');
+ await expect(page.locator('#docBrand')).toHaveValue('Marca teste');
+ await page.locator('#profileClear').click();
+ expect(await page.evaluate(()=>localStorage.getItem('yirmire-docs-profile-v1'))).toBeNull();
+});
