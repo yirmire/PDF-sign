@@ -3,8 +3,8 @@ const $=id=>document.getElementById(id);
 const MAX=40*1024*1024;
 let url=null,busy=false;
 function status(s){$("status").textContent=s}
-function showPanel(id){document.querySelectorAll(".panel").forEach(p=>p.hidden=p.id!==id);$(id).scrollIntoView({block:"start"});}
-document.querySelectorAll("[data-panel]").forEach(b=>b.addEventListener("click",()=>showPanel(b.dataset.panel)));
+function showPanel(id){document.querySelectorAll(".panel").forEach(p=>p.hidden=p.id!==id);document.querySelectorAll("nav.cards button[data-panel]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.panel===id)));const heading=$(id).querySelector("h2");if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}$(id).scrollIntoView({block:"start"});}
+document.querySelectorAll("[data-panel]").forEach(b=>{if(b.closest("nav.cards"))b.setAttribute("aria-pressed","false");b.addEventListener("click",()=>showPanel(b.dataset.panel));});
 function files(input){return Array.from(input.files||[])}
 function validate(list){if(!list.length)throw Error("Selecione ao menos um arquivo.");if(list.length>30||list.reduce((s,f)=>s+f.size,0)>MAX)throw Error("Limite de 30 arquivos e 40 MB no total.");}
 function range(text,n){if(!text.trim())return Array.from({length:n},(_,i)=>i);const out=[];for(const part of text.split(",")){const m=part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);if(!m)throw Error("Intervalo inválido. Exemplo: 1-3, 5");const a=Number(m[1]),b=Number(m[2]||m[1]);if(a<1||b<a||b>n)throw Error("Páginas fora do intervalo.");for(let i=a;i<=b;i++)if(!out.includes(i-1))out.push(i-1);}return out}
