@@ -82,3 +82,16 @@ test('profile requires manual save and can be deleted',async({page})=>{
  await page.locator('#profileClear').click();
  expect(await page.evaluate(()=>localStorage.getItem('yirmire-docs-profile-v1'))).toBeNull();
 });
+
+test('vault encrypts and restores an exact file, rejects wrong password',async({page})=>{
+ const fs=require('node:fs/promises');const original=Buffer.from('Documento sintético de teste');
+ await page.locator('nav.cards [data-panel=vault]').click();
+ await page.locator('#vaultFile').setInputFiles({name:'sample.txt',mimeType:'text/plain',buffer:original});
+ await page.locator('#vaultPassword').fill('Senha teste longa 123');await page.locator('#vaultConfirm').fill('Senha teste longa 123');
+ let pending=page.waitForEvent('download');await page.locator('#vaultForm button[type=submit]').click();const protectedFile=await pending;
+ const encrypted=await fs.readFile(await protectedFile.path());expect(encrypted.subarray(0,4).toString()).toBe('YDV1');expect(encrypted.includes(original)).toBeFalsy();
+ await page.locator('#vaultMode').selectOption('decrypt');await page.locator('#vaultFile').setInputFiles({name:'sample.ydv',mimeType:'application/octet-stream',buffer:encrypted});
+ await page.locator('#vaultPassword').fill('wrong password');await page.locator('#vaultForm button[type=submit]').click();await expect(page.locator('#vaultStatus')).toContainText('Senha incorreta');
+ await page.locator('#vaultPassword').fill('Senha teste longa 123');pending=page.waitForEvent('download');await page.locator('#vaultForm button[type=submit]').click();const restored=await pending;
+ expect(restored.suggestedFilename()).toBe('sample.txt');expect(await fs.readFile(await restored.path())).toEqual(original);
+});
