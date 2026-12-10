@@ -1,5 +1,5 @@
 "use strict";
-const CACHE="yirmire-docs-shell-v5";
+const CACHE="yirmire-docs-shell-v6";
 const paths=["./","./index.html","./docs.css","./docs.js","./scan.js","./read.js","./smart.js","./reminders.js","./profile.js","./vault.js","./privacy.js","./ocr.js","./perspective.js","./navigation.js","./pdf-loader.js","./brand.svg","./offline.js","./manifest.webmanifest","../pdf-lib.min.js","../pdf.min.js","../pdf.worker.min.js","../icon-192.png","../icon-512.png"];
 const allowed=new Set(paths.map(p=>new URL(p,self.registration.scope).href));
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll([...allowed]))));
