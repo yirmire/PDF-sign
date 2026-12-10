@@ -1,0 +1,51 @@
+name: Controlled Pages release
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish to production after all checks (false = validation only)'
+        type: boolean
+        default: false
+      approval:
+        description: 'For publication enter RELEASE-APPROVED after manual checklist approval'
+        type: string
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: yirmire-docs-pages-release
+  cancel-in-progress: false
+jobs:
+  validate:
+    uses: ./.github/workflows/docs-tests.yml
+  prepare:
+    needs: validate
+    if: ${{ inputs.publish && inputs.approval == 'RELEASE-APPROVED' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: yirmire-docs-beta
+          path: beta
+      - run: |
+          test -s beta/index.html
+          test -s beta/docs/index.html
+          test -s beta/docs/pdf-engine/pdf.min.mjs
+          touch beta/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: beta
+  deploy:
+    needs: prepare
+    if: ${{ inputs.publish && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy validated artifact
+        id: deployment
+        uses: actions/deploy-pages@v4
