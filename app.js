@@ -12,6 +12,7 @@
     pdfBytes: null,
     pdfFile: null,
     pdfDoc: null,
+    documentTask: null,
     loadingTask: null,
     passwordUpdate: null,
     numPages: 0,
@@ -324,7 +325,7 @@
       if (!hasPdfHeader(buffer)) throw new Error('O arquivo não possui um cabeçalho PDF válido.');
 
       if (state.pdfDoc) {
-        try { await state.pdfDoc.destroy(); } catch (_) { /* noop */ }
+        try { await state.documentTask?.destroy(); } catch (_) { /* noop */ }
       }
 
       state.pdfBytes = buffer;
@@ -352,6 +353,7 @@
       };
 
       state.pdfDoc = await loadingTask.promise;
+      state.documentTask = loadingTask;
       state.numPages = state.pdfDoc.numPages;
       pro.plan = Array.from({length:state.numPages},(_,i)=>({source:i+1,rotation:0,included:true}));
       pro.exported = null;
@@ -405,12 +407,13 @@
       try { await state.loadingTask.destroy(); } catch (_) { /* noop */ }
     }
     if (state.pdfDoc) {
-      try { await state.pdfDoc.destroy(); } catch (_) { /* noop */ }
+      try { await state.documentTask?.destroy(); } catch (_) { /* noop */ }
     }
 
     state.pdfBytes = null;
     state.pdfFile = null;
     state.pdfDoc = null;
+    state.documentTask = null;
     state.loadingTask = null;
     state.passwordUpdate = null;
     state.numPages = 0;
@@ -1941,7 +1944,7 @@
 
   // v2.1: non-destructive output plan, local drafts and verified exports.
   const pro = {plan:[],baseline:null,exported:null,pan:false,saveTimer:null,documentEpoch:0,restoring:false,
-    draftEnabled:true,pendingDraft:null,batch:null,batchToken:0,previewDoc:null,previewToken:0,previewTask:null,organizing:[],template:null,ready:false};
+    draftEnabled:true,pendingDraft:null,batch:null,batchToken:0,previewDoc:null,previewLoadingTask:null,previewToken:0,previewTask:null,organizing:[],template:null,ready:false};
   function isDirty(){return Boolean(state.pdfDoc && pro.baseline !== null && serializeElements()!==pro.baseline)}
   function safeAction(fn){return async (...args)=>{try{await fn(...args)}catch(e){console.error(e);showToast(e.message || 'Não foi possível concluir. Suas alterações continuam aqui.','error',7000)}}}
   function initPro(){
@@ -2026,12 +2029,12 @@
   }
   async function validateExport(bytes,count){
     showLoading('Conferindo o PDF…','Verificando abertura e renderização antes de liberar o arquivo.');
-    const doc=await window.pdfjsLib.getDocument({data:bytes.slice(0),isEvalSupported:false}).promise;
-    try{if(doc.numPages!==count)throw new Error('A quantidade de páginas exportadas não confere.');for(let n=1;n<=count;n++){const page=await doc.getPage(n),v=page.getViewport({scale:.2}),c=document.createElement('canvas');c.width=Math.ceil(v.width);c.height=Math.ceil(v.height);await page.render({canvasContext:c.getContext('2d'),viewport:v}).promise;page.cleanup();refs.loadingDetail.textContent=`Página ${n} de ${count} conferida.`}}finally{await doc.destroy()}
+    const task=window.pdfjsLib.getDocument({data:bytes.slice(0),isEvalSupported:false});
+    try{const doc=await task.promise;if(doc.numPages!==count)throw new Error('A quantidade de páginas exportadas não confere.');for(let n=1;n<=count;n++){const page=await doc.getPage(n),v=page.getViewport({scale:.2}),c=document.createElement('canvas');c.width=Math.ceil(v.width);c.height=Math.ceil(v.height);await page.render({canvasContext:c.getContext('2d'),viewport:v}).promise;page.cleanup();refs.loadingDetail.textContent=`Página ${n} de ${count} conferida.`}}finally{await task.destroy()}
   }
   async function showExportPreview(bytes){
     if(pro.previewTask){try{pro.previewTask.cancel();await pro.previewTask.promise}catch{}}
-    if(pro.previewDoc)await pro.previewDoc.destroy();pro.previewDoc=await window.pdfjsLib.getDocument({data:bytes.slice(0),isEvalSupported:false}).promise;
+    if(pro.previewLoadingTask)await pro.previewLoadingTask.destroy();pro.previewDoc=null;pro.previewLoadingTask=window.pdfjsLib.getDocument({data:bytes.slice(0),isEvalSupported:false});pro.previewDoc=await pro.previewLoadingTask.promise;
     $('#preview-page').replaceChildren();for(let n=1;n<=pro.previewDoc.numPages;n++){const o=document.createElement('option');o.value=n;o.textContent=`${n} de ${pro.previewDoc.numPages}`;$('#preview-page').append(o)}openModal('preview-modal');await renderExportPreview();
   }
   async function renderExportPreview(){
