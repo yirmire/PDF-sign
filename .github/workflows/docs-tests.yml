@@ -23,6 +23,8 @@ jobs:
       - run: npx playwright test --config=playwright.config.cjs
       - name: Prepare beta distribution
         run: bash scripts/package-beta.sh
+      - name: Validate packaged distribution
+        run: TEST_DIST=1 npx playwright test tests/distribution.spec.cjs --config=playwright.config.cjs
       - uses: actions/upload-artifact@v4
         with:
           name: yirmire-docs-beta
