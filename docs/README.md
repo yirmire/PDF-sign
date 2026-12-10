@@ -1,7 +1,18 @@
-# Yirmire Docs 3.0 experimental
+# Yirmire Docs 3.0 — beta experimental
 
-Open `docs/index.html` via a local HTTP server from repository root. The original editor remains at `index.html`. No change to the current Pages entry point or PWA cache.
+## Executar localmente
+Na raiz do repositório, execute `bash scripts/install-ocr.sh` e depois `python3 -m http.server 8080`. Abra http://localhost:8080/docs/. O editor original permanece em /index.html. Para testar a distribuição, use o artefato gerado pelo workflow Docs browser tests. Não abra arquivos sensíveis nesta fase.
 
-Implemented: PDF merge/extraction, JPEG/PNG to A4 PDF, receipt/declaration generator and session-only SmartFlow checklists. Files are processed locally using the existing bundled pdf-lib. Limits: 30 files, 40 MB, 300 PDF pages. PDF copying may discard document-level features and invalidate digital signatures. Keep originals. Standard Helvetica supports limited character sets; unsupported text returns an error. Camera capture depends on browser support. This is not an OCR scanner or certified signing service.
+## Ferramentas
+Organização de PDFs, scanner JPEG/PNG, perspectiva manual, OCR em português, extração de texto de PDFs, análise de datas/valores, comparação textual, quatro modelos de documentos com marca, SmartFlow, calendário ICS, cofre portátil YDV1, remoção por rasterização. O OCR precisa dos componentes provisionados no build. O cache offline pode ser removido pelo navegador.
 
-Release gates: browser E2E tests with synthetic documents; verify merge order and page extraction, accented text and receipt amount, image aspect ratio, malformed/encrypted PDFs, keyboard/mobile navigation, offline behavior and original editor regression. Audit and update bundled dependencies before promoting to production. Do not cache personal documents. Future phases: scanner perspective correction, OCR in Portuguese, integrated flows, permanent redaction and explicit opt-in encrypted storage.
+## Dados e limites
+Processamento local; hospedagem pode registrar acessos. Perfil opcional em localStorage sem criptografia; exclusão na interface. Cofre AES-GCM/PBKDF2 sem recuperação de senha, não substitui backup. Redação rasteriza todas as páginas e remove recursos interativos, mas exige revisão visual. Assinaturas são visuais, não certificadas. PDF copiado pode perder recursos e assinaturas digitais. Fontes padrão têm limitações de caracteres. Não há promessa de eliminação segura de dados da memória ou do disco.
+
+## Portões de lançamento
+- Migrar PDF.js 3.4.120 para versão suportada e corrigida; isEvalSupported:false é mitigação, não atualização.
+- Revisar CSP, dependências OCR e licenças, origem compartilhada no GitHub Pages, armazenamento, cache e atualizações.
+- Testar exportações, arquivos inválidos e grandes, OCR e perspectiva em fotos reais, dispositivos físicos e editor original.
+- Revisão independente de criptografia e remoção de dados.
+- Definir responsável, canal de privacidade, política definitiva e revisão LGPD.
+- Validar distribuição, domínio, ícones PWA e metadados; remover noindex somente após autorização de publicação.
