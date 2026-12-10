@@ -107,3 +107,21 @@ test('privacy exports raster PDF without source text',async({page})=>{
  expect((await PDFLib.PDFDocument.load(bytes)).getPageCount()).toBe(1);
  const text=await page.evaluate(async data=>{const t=pdfjsLib.getDocument({data:Uint8Array.from(data),isEvalSupported:false});try{const d=await t.promise;const p=await d.getPage(1);return (await p.getTextContent()).items.map(i=>i.str).join('')}finally{await t.destroy()}},Array.from(bytes));expect(text).toBe('');
 });
+
+test('privacy pointer selection marks pixels and requires review again',async({page})=>{
+ const d=await PDFLib.PDFDocument.create();d.addPage([300,400]);
+ await page.locator('nav.cards [data-panel=privacy]').click();
+ await page.locator('#privacyFile').setInputFiles({name:'blank.pdf',mimeType:'application/pdf',buffer:Buffer.from(await d.save())});
+ await page.locator('#privacyOpen').click();const canvas=page.locator('#privacyCanvas');await expect(canvas).toBeVisible();
+ await canvas.scrollIntoViewIfNeeded();const b=await canvas.boundingBox();
+ await page.mouse.move(b.x+b.width*.2,b.y+b.height*.2);await page.mouse.down();await page.mouse.move(b.x+b.width*.5,b.y+b.height*.4,{steps:5});await page.mouse.up();
+ await expect(page.locator('#privacyStatus')).toContainText('1 áreas');
+ const pixel=await canvas.evaluate(c=>Array.from(c.getContext('2d').getImageData(Math.floor(c.width*.35),Math.floor(c.height*.3),1,1).data));expect(pixel).toEqual([0,0,0,255]);
+ await page.locator('#privacyConfirm').check();await page.locator('#privacyUndo').click();await expect(page.locator('#privacyConfirm')).not.toBeChecked();await expect(page.locator('#privacyExport')).toBeDisabled();
+});
+test('docs shell reloads offline and generates PDF locally',async({page,context})=>{
+ await expect(page.locator('#offlineStatus')).toContainText('preparado para uso offline');
+ await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+ await context.setOffline(true);
+ try{await page.reload();await page.locator('nav.cards [data-panel=merge]').click();await page.locator('#pdfs').setInputFiles({name:'offline.pdf',mimeType:'application/pdf',buffer:await fixture(1)});await page.locator('#mergeRun').click();expect((await output(page)).getPageCount()).toBe(1)}finally{await context.setOffline(false)}
+});
