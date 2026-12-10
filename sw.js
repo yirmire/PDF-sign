@@ -1,4 +1,4 @@
-const CACHE_NAME='pdf-signer-pro-v3-beta1';
+const CACHE_NAME='pdf-signer-pro-v3-beta2';
 const ASSETS=['./','./index.html','./styles.css','./app.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./pdf-lib.min.js','./editor-bootstrap.mjs','./docs/pdf-engine/pdf.min.mjs','./docs/pdf-engine/pdf.worker.min.mjs'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(ASSETS)))});
 self.addEventListener('message',event=>{if(event.data?.type==='SKIP_WAITING')self.skipWaiting()});
