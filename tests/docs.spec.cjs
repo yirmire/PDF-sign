@@ -95,3 +95,15 @@ test('vault encrypts and restores an exact file, rejects wrong password',async({
  await page.locator('#vaultPassword').fill('Senha teste longa 123');pending=page.waitForEvent('download');await page.locator('#vaultForm button[type=submit]').click();const restored=await pending;
  expect(restored.suggestedFilename()).toBe('sample.txt');expect(await fs.readFile(await restored.path())).toEqual(original);
 });
+
+test('privacy exports raster PDF without source text',async({page})=>{
+ const fs=require('node:fs/promises');const d=await PDFLib.PDFDocument.create();d.addPage([300,400]).drawText('CONFIDENTIAL',{x:30,y:350});
+ await page.locator('nav.cards [data-panel=privacy]').click();
+ await page.locator('#privacyFile').setInputFiles({name:'private.pdf',mimeType:'application/pdf',buffer:Buffer.from(await d.save())});
+ await page.locator('#privacyOpen').click();await expect(page.locator('#privacyCanvas')).toBeVisible();
+ await page.locator('#privacyX').fill('0');await page.locator('#privacyY').fill('0');await page.locator('#privacyW').fill('100');await page.locator('#privacyH').fill('30');
+ await page.locator('#privacyAdd').click();await expect(page.locator('#privacyExport')).toBeDisabled();
+ await page.locator('#privacyConfirm').check();const pending=page.waitForEvent('download');await page.locator('#privacyExport').click();const downloaded=await pending;const bytes=await fs.readFile(await downloaded.path());
+ expect((await PDFLib.PDFDocument.load(bytes)).getPageCount()).toBe(1);
+ const text=await page.evaluate(async data=>{const t=pdfjsLib.getDocument({data:Uint8Array.from(data),isEvalSupported:false});try{const d=await t.promise;const p=await d.getPage(1);return (await p.getTextContent()).items.map(i=>i.str).join('')}finally{await t.destroy()}},Array.from(bytes));expect(text).toBe('');
+});
