@@ -168,8 +168,7 @@ test('beta page enforces script policy and blocks dynamic JavaScript',async({pag
  expect(policy).not.toContain("'unsafe-eval'");
  await page.evaluate(()=>{const s=document.createElement('script');s.textContent="document.body.dataset.inlineExecuted='yes'";document.body.append(s);});
  expect(await page.locator('body').getAttribute('data-inline-executed')).toBeNull();
- await page.route('**/csp-probe.js',route=>route.fulfill({contentType:'application/javascript',body:"try { window.eval('1+1'); document.body.dataset.evalProbe='allowed'; } catch(e) { document.body.dataset.evalProbe=e.name; }"}));
- await page.addScriptTag({url:'/docs/csp-probe.js'});
+ await page.addScriptTag({url:'/tests/fixtures/csp-probe.js'});
  await expect(page.locator('body')).toHaveAttribute('data-eval-probe','EvalError');
 });
 
