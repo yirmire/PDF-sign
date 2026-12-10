@@ -21,17 +21,24 @@ jobs:
       - run: node --check editor-bootstrap.mjs && node --check docs/pdf-loader.js && node --check docs/navigation.js && node --check docs/perspective.js && node --check docs/ocr.js && node --check docs/sw.js && node --check docs/offline.js && node --check docs/privacy.js && node --check docs/vault.js && node --check docs/profile.js && node --check docs/smart.js && node --check docs/reminders.js && node --check docs/read.js && node --check docs/scan.js && node --check docs/docs.js && node --check app.js && node --check sw.js
       - run: npx playwright test --config=playwright.config.cjs
       - name: Prepare beta distribution
-        run: |
-          mkdir -p beta
-          cp -r docs beta/
-          cp index.html editor-bootstrap.mjs app.js styles.css sw.js manifest.webmanifest icon-192.png icon-512.png pdf-lib.min.js pdf-lib-MIT.txt beta/
-          test -s beta/docs/icon-maskable.png
-          test -s beta/editor-bootstrap.mjs
-          test -s beta/docs/pdf-engine/pdf.min.mjs
-          test -s beta/docs/pdf-engine/pdf.worker.min.mjs
-          test -s beta/docs/ocr-assets/lang/por.traineddata.gz
+        run: bash scripts/package-beta.sh
       - uses: actions/upload-artifact@v4
         with:
           name: yirmire-docs-beta
           path: beta/
           retention-days: 14
+  dependency-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: bash scripts/audit-dependencies.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dependency-audit
+          path: audit/
+          if-no-files-found: warn
