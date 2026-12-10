@@ -22,6 +22,8 @@ jobs:
       - run: bash scripts/install-pdf-engine.sh
       - run: node --check editor-bootstrap.mjs && node --check docs/pdf-loader.js && node --check docs/navigation.js && node --check docs/perspective.js && node --check docs/ocr.js && node --check docs/sw.js && node --check docs/offline.js && node --check docs/privacy.js && node --check docs/vault.js && node --check docs/profile.js && node --check docs/smart.js && node --check docs/reminders.js && node --check docs/read.js && node --check docs/scan.js && node --check docs/docs.js && node --check app.js && node --check sw.js
       - run: npx playwright test --config=playwright.config.cjs
+      - name: Independent origin outage validation
+        run: npx playwright test --config=playwright.network.config.cjs
       - name: Prepare beta distribution
         run: bash scripts/package-beta.sh
       - name: Validate packaged distribution
