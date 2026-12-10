@@ -75,7 +75,7 @@ test('profile requires manual save and can be deleted',async({page})=>{
  await page.locator('nav.cards [data-panel=create]').click();
  await page.locator('#issuer').fill('João Silva');await page.locator('#city').fill('Nova Friburgo');await page.locator('#docBrand').fill('Marca teste');
  expect(await page.evaluate(()=>localStorage.getItem('yirmire-docs-profile-v1'))).toBeNull();
- await page.locator('#profileSave').click();await page.reload();
+ await page.locator('#profileSave').click();await page.reload({waitUntil:'domcontentloaded'});
  await page.locator('nav.cards [data-panel=create]').click();
  await page.locator('#profileLoad').click();await expect(page.locator('#issuer')).toHaveValue('João Silva');
  await expect(page.locator('#docBrand')).toHaveValue('Marca teste');
@@ -124,7 +124,7 @@ test('docs shell reloads offline and generates PDF locally',async({page,context}
  await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
  await expect.poll(()=>page.evaluate(async()=>{const keys=await caches.keys();const name=keys.find(k=>k.startsWith('yirmire-docs-shell-'));if(!name)return false;const cache=await caches.open(name);return !!(await cache.match(new URL('./',location.href).href))&&!!(await cache.match(new URL('docs.js',location.href).href))})).toBe(true);
  await context.setOffline(true);
- try{await page.reload();await page.locator('nav.cards [data-panel=merge]').click();await page.locator('#pdfs').setInputFiles({name:'offline.pdf',mimeType:'application/pdf',buffer:await fixture(1)});await page.locator('#mergeRun').click();expect((await output(page)).getPageCount()).toBe(1)}finally{await context.setOffline(false)}
+ try{await page.reload({waitUntil:'domcontentloaded'});await page.locator('nav.cards [data-panel=merge]').click();await page.locator('#pdfs').setInputFiles({name:'offline.pdf',mimeType:'application/pdf',buffer:await fixture(1)});await page.locator('#mergeRun').click();expect((await output(page)).getPageCount()).toBe(1)}finally{await context.setOffline(false)}
 });
 
 test('perspective corrects a synthetic quadrilateral',async({page})=>{
@@ -182,5 +182,5 @@ test('Portuguese OCR works offline after successful online recognition',async({p
  await expect.poll(()=>page.evaluate(async()=>{const keys=await caches.keys();const name=keys.find(k=>k.startsWith('yirmire-docs-shell-'));if(!name)return false;const cache=await caches.open(name);const urls=(await cache.keys()).map(r=>r.url);return ['tesseract.min.js','worker.min.js','lang/por.traineddata.gz'].every(p=>urls.some(u=>u.endsWith('/ocr-assets/'+p)))&&urls.some(u=>/\/ocr-assets\/core\/.*\.wasm(?:\.js)?$/.test(u))})).toBe(true);
  await expect.poll(()=>page.evaluate(async()=>{const keys=await caches.keys();const name=keys.find(k=>k.startsWith('yirmire-docs-shell-'));if(!name)return false;const cache=await caches.open(name);return !!(await cache.match(new URL('./',location.href).href))&&!!(await cache.match(new URL('docs.js',location.href).href))})).toBe(true);
  await context.setOffline(true);
- try{await page.reload();await recognize()}finally{await context.setOffline(false)}
+ try{await page.reload({waitUntil:'domcontentloaded'});await recognize()}finally{await context.setOffline(false)}
 });
