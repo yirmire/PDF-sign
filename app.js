@@ -50,7 +50,7 @@
 
   const refs = {};
 
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded', init);else init();
+  
 
   function init() {
     cacheRefs();
@@ -2055,4 +2055,5 @@
   async function saveTemplate(){const name=$('#template-name').value.trim();const elements=state.elements.filter(e=>e.page===state.currentPage);if(!name)throw new Error('Dê um nome ao modelo.');if(!elements.length)throw new Error('Adicione elementos à página antes de salvar um modelo.');const templates=await dbAction('get','templates')||[];if(templates.length>=20)throw new Error('Limite de 20 modelos. Apague um modelo para continuar.');templates.push({id:makeId(),name,elements:structuredCloneSafe(elements)});await dbAction('put','templates',templates);$('#template-name').value='';await listTemplates();showToast('Modelo salvo somente neste dispositivo.')}
   async function applyTemplate(){if(!pro.template)return;state.elements.push(...pro.templateCopies);commitHistory();renderOverlays();closeModal('templates-modal');showToast('Modelo aplicado. Você pode desfazer a operação.')}
 
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded', init, {once:true});else init();
 })();
