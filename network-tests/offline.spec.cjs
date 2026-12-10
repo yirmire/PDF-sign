@@ -14,3 +14,14 @@ test('cached shell survives real origin connection loss',async({page,request})=>
    await expect(page.locator('#result')).toBeVisible();
  }finally{await request.post('/__test_network/on')}
 });
+
+test('Portuguese OCR survives real origin connection loss',async({page,request})=>{
+ test.setTimeout(180000);
+ await page.goto('/docs/');
+ await page.waitForFunction(()=>navigator.serviceWorker.controller?.scriptURL.endsWith('/docs/sw.js'));
+ const png=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=1100;c.height=260;const x=c.getContext('2d');x.fillStyle='white';x.fillRect(0,0,c.width,c.height);x.fillStyle='black';x.font='48px Arial';x.fillText('DOCUMENTO DE TESTE',35,90);return c.toDataURL('image/png').split(',')[1]});
+ const recognize=async()=>{await page.locator('nav.cards [data-panel=ocr]').click();await page.locator('#ocrFile').setInputFiles({name:'offline.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});await page.locator('#ocrRun').click();await expect(page.locator('#ocrText')).toHaveValue(/DOCUMENTO DE TESTE/i,{timeout:75000});await expect(page.locator('#ocrRun')).toBeEnabled()};
+ await recognize();
+ await request.post('/__test_network/off');
+ try{await page.reload({waitUntil:'domcontentloaded'});await recognize()}finally{await request.post('/__test_network/on')}
+});
