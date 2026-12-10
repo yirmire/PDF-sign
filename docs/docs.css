@@ -3,3 +3,5 @@ fieldset{border:1px solid #dce5ea;border-radius:12px;margin:18px 0;padding:16px;
 
 /* Shared document workspace components */
 :root{--accent:#087178;--ink:#17283a;--line:#dce5ea;--radius:12px} .panel{scroll-margin-top:20px} .panel button:not(.primary){border:1px solid #9aadb6;border-radius:8px;background:white;color:#075c68;padding:9px 13px;margin:4px 2px;cursor:pointer} .panel pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f7f9;border-radius:12px;padding:14px;max-height:420px;overflow:auto} #smartFindings li{overflow-wrap:anywhere} textarea{resize:vertical} .cards button[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:2px} @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}} 
+
+#privacyCanvas{display:block;max-width:100%;height:auto;max-height:700px;object-fit:contain;margin:16px auto;border:1px solid #dce5ea} #vaultForm input[type=password]{letter-spacing:.04em}
