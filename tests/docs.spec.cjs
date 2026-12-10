@@ -6,7 +6,7 @@ test.beforeEach(async({page})=>{await page.goto('/docs/');});
 test('merge preserves page order',async({page})=>{await page.locator('[data-panel=merge]').first().click();await page.locator('#pdfs').setInputFiles([{name:'a.pdf',mimeType:'application/pdf',buffer:await fixture(2)},{name:'b.pdf',mimeType:'application/pdf',buffer:await fixture(1)}]);await page.locator('#mergeRun').click();const d=await output(page);expect(d.getPages().map(p=>p.getWidth())).toEqual([300,310,300]);});
 test('extract pages and reject invalid range',async({page})=>{await page.locator('[data-panel=merge]').first().click();await page.locator('#pdfs').setInputFiles({name:'a.pdf',mimeType:'application/pdf',buffer:await fixture(3)});await page.locator('#range').fill('3, 1');await page.locator('#mergeRun').click();expect((await output(page)).getPages().map(p=>p.getWidth())).toEqual([320,300]);await page.locator('#range').fill('9');await page.locator('#mergeRun').click();await expect(page.locator('#status')).toContainText('fora do intervalo');await expect(page.locator('#result')).toBeHidden();});
 test('receipt with Portuguese accents',async({page})=>{await page.locator('nav.cards [data-panel=create]').click();await page.locator('#issuer').fill('João Silva');await page.locator('#recipient').fill('Maria');await page.locator('#amount').fill('150.50');await page.locator('#description').fill('Prestação de serviço');await page.locator('#city').fill('Nova Friburgo');await page.locator('#docForm button[type=submit]').click();expect((await output(page)).getPageCount()).toBe(1);});
-test('SmartFlow progress and reset',async({page})=>{await page.locator('[data-panel=flow]').click();await page.locator('#checklist input').first().check();await expect(page.locator('#progress')).toHaveAttribute('aria-label','1 de 5 tarefas concluídas');await page.locator('#reset').click();await expect(page.locator('#checklist input').first()).not.toBeChecked();});
+test('SmartFlow progress and reset',async({page})=>{await page.locator('nav.cards [data-panel=flow]').click();await page.locator('#checklist input').first().check();await expect(page.locator('#progress')).toHaveAttribute('aria-label','1 de 5 tarefas concluídas');await page.locator('#reset').click();await expect(page.locator('#checklist input').first()).not.toBeChecked();});
 test('image conversion and invalid input',async({page})=>{await page.locator('[data-panel=scan]').first().click();const png=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=80;c.height=40;return c.toDataURL('image/png').split(',')[1]});await page.locator('#images').setInputFiles({name:'photo.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});await page.locator('#scanRun').click();expect((await output(page)).getPageCount()).toBe(1);await page.locator('#images').setInputFiles({name:'bad.png',mimeType:'image/png',buffer:Buffer.from('bad')});await page.locator('#scanRun').click();await expect(page.locator('#status')).toContainText('Não foi possível');});
 test('mobile layout',async({page})=>{await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();});
 
@@ -20,9 +20,9 @@ test('scanner preview rotation and filtered export',async({page})=>{
  await page.locator('#scanRun').click();expect((await output(page)).getPageCount()).toBe(1);
 });
 test('SmartFlow shortcut preserves progress',async({page})=>{
- await page.locator('[data-panel=flow]').click();await page.locator('#checklist input').first().check();
+ await page.locator('nav.cards [data-panel=flow]').click();await page.locator('#checklist input').first().check();
  await page.locator('.flow-actions [data-panel=scan]').click();await expect(page.locator('#scan')).toBeVisible();
- await page.locator('[data-panel=flow]').click();await expect(page.locator('#checklist input').first()).toBeChecked();
+ await page.locator('nav.cards [data-panel=flow]').click();await expect(page.locator('#checklist input').first()).toBeChecked();
 });
 
 test('quote and delivery term generate valid PDFs',async({page})=>{
@@ -34,7 +34,7 @@ test('quote and delivery term generate valid PDFs',async({page})=>{
  await page.locator('#kind').selectOption('Termo de entrega');await page.locator('#docForm button[type=submit]').click();expect((await output(page)).getPageCount()).toBe(1);
 });
 test('SmartFlow exports checklist',async({page})=>{
- await page.locator('[data-panel=flow]').click();await page.locator('#task').selectOption('business');
+ await page.locator('nav.cards [data-panel=flow]').click();await page.locator('#task').selectOption('business');
  await page.locator('#checklist input').first().check();await page.locator('#flowDownload').click();
  expect((await output(page)).getPageCount()).toBe(1);
 });
@@ -139,4 +139,14 @@ test('OCR recognizes printed Portuguese and transfers text',async({page})=>{
  const png=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=1100;c.height=260;const x=c.getContext('2d');x.fillStyle='white';x.fillRect(0,0,c.width,c.height);x.fillStyle='black';x.font='48px Arial';x.fillText('DOCUMENTO DE TESTE',35,90);x.fillText('Pagamento realizado',35,170);return c.toDataURL('image/png').split(',')[1]});
  await page.locator('#ocrFile').setInputFiles({name:'ocr.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});await page.locator('#ocrRun').click();
  await expect(page.locator('#ocrText')).toHaveValue(/DOCUMENTO DE TESTE/i,{timeout:100000});await page.locator('#ocrToSmart').click();await expect(page.locator('#smartText')).toHaveValue(/DOCUMENTO DE TESTE/i);
+});
+
+test('tool search and categories work without losing access to workspaces',async({page})=>{
+ await page.locator('#toolSearch').fill('orcamentos');
+ await expect(page.locator('nav.cards [data-panel=create]')).toBeVisible();
+ await expect(page.locator('nav.cards [data-panel=vault]')).toBeHidden();
+ await page.locator('#toolSearch').fill('zzzzzz');await expect(page.locator('#toolEmpty')).toBeVisible();
+ await page.locator('#toolSearch').clear();await page.locator('[data-filter=privacy]').click();
+ await expect(page.locator('nav.cards [data-panel=vault]')).toBeVisible();await expect(page.locator('nav.cards [data-panel=create]')).toBeHidden();
+ await page.locator('[data-filter=all]').click();await page.locator('nav.cards [data-panel=create]').click();await expect(page.locator('#create')).toBeVisible();
 });
