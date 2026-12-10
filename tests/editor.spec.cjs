@@ -2,6 +2,7 @@ const {test,expect}=require('@playwright/test');
 const {PDFDocument}=require('../pdf-lib.min.js');
 async function load(page){
  page.on('pageerror',e=>console.error('Editor page error:',e.stack));
+ page.on('console',m=>{if(m.type()==='error')console.error('Editor console:',m.text())});
  await page.goto('/index.html');
  await page.waitForFunction(()=>window.pdfjsLib?.version==='6.5.438' && !!document.querySelector('#pro-preview'));
  const d=await PDFDocument.create();d.addPage([595,842]).drawText('Documento de teste');d.addPage([595,842]);
