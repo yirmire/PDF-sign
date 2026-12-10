@@ -338,7 +338,7 @@
       state.lastExportHash = null;
       refs.shareButton.classList.add('hidden');
 
-      const loadingTask = window.pdfjsLib.getDocument({ data: buffer.slice(0) });
+      const loadingTask = window.pdfjsLib.getDocument({ data: buffer.slice(0), isEvalSupported: false });
       state.loadingTask = loadingTask;
 
       loadingTask.onPassword = (updatePassword, reason) => {
@@ -2026,12 +2026,12 @@
   }
   async function validateExport(bytes,count){
     showLoading('Conferindo o PDF…','Verificando abertura e renderização antes de liberar o arquivo.');
-    const doc=await window.pdfjsLib.getDocument({data:bytes.slice(0)}).promise;
+    const doc=await window.pdfjsLib.getDocument({data:bytes.slice(0),isEvalSupported:false}).promise;
     try{if(doc.numPages!==count)throw new Error('A quantidade de páginas exportadas não confere.');for(let n=1;n<=count;n++){const page=await doc.getPage(n),v=page.getViewport({scale:.2}),c=document.createElement('canvas');c.width=Math.ceil(v.width);c.height=Math.ceil(v.height);await page.render({canvasContext:c.getContext('2d'),viewport:v}).promise;page.cleanup();refs.loadingDetail.textContent=`Página ${n} de ${count} conferida.`}}finally{await doc.destroy()}
   }
   async function showExportPreview(bytes){
     if(pro.previewTask){try{pro.previewTask.cancel();await pro.previewTask.promise}catch{}}
-    if(pro.previewDoc)await pro.previewDoc.destroy();pro.previewDoc=await window.pdfjsLib.getDocument({data:bytes.slice(0)}).promise;
+    if(pro.previewDoc)await pro.previewDoc.destroy();pro.previewDoc=await window.pdfjsLib.getDocument({data:bytes.slice(0),isEvalSupported:false}).promise;
     $('#preview-page').replaceChildren();for(let n=1;n<=pro.previewDoc.numPages;n++){const o=document.createElement('option');o.value=n;o.textContent=`${n} de ${pro.previewDoc.numPages}`;$('#preview-page').append(o)}openModal('preview-modal');await renderExportPreview();
   }
   async function renderExportPreview(){
