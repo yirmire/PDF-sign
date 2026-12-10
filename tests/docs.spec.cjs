@@ -132,6 +132,7 @@ test('perspective corrects a synthetic quadrilateral',async({page})=>{
  await page.locator('#perspectiveFile').setInputFiles({name:'quad.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});await page.locator('#perspectiveOpen').click();await expect(page.locator('#perspectiveCanvas')).toBeVisible();
  const inputs=page.locator('#perspectiveFields input');for(const [i,v] of [30,20,170,35,160,180,40,165].entries())await inputs.nth(i).fill(String(v/199*100));
  await page.locator('#perspectiveApply').click();await expect(page.locator('#perspectiveResult')).toBeVisible();expect(await page.locator('#perspectiveResult').evaluate(c=>c.getContext('2d').getImageData(Math.floor(c.width/2),Math.floor(c.height/2),1,1).data[0])).toBe(255);
+ await page.locator('#perspectiveToPdf').click();await expect(page.locator('#scan')).toBeVisible();expect(await page.locator('#images').evaluate(e=>e.files[0].name)).toBe('documento-corrigido.png');await page.locator('#scanRun').click();expect((await output(page)).getPageCount()).toBe(1);
 });
 test('OCR recognizes printed Portuguese and transfers text',async({page})=>{
  test.setTimeout(120000);
