@@ -161,3 +161,11 @@ test('PDF renderer loads only when a reading tool needs it',async({page})=>{
  await expect(page.locator('#readText')).toHaveValue(/Lazy PDF test/);
  expect(await page.evaluate(()=>typeof window.pdfjsLib)).toBe('object');
 });
+
+test('beta page enforces script policy and blocks dynamic JavaScript',async({page})=>{
+ const policy=await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
+ expect(policy).toContain("object-src 'none'");
+ expect(policy).not.toContain("'unsafe-eval'");
+ const result=await page.evaluate(()=>{try{window.eval('1+1');return 'allowed'}catch(e){return e.name}});
+ expect(result).toBe('EvalError');
+});
