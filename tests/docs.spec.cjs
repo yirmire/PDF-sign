@@ -122,6 +122,7 @@ test('privacy pointer selection marks pixels and requires review again',async({p
 test('docs shell reloads offline and generates PDF locally',async({page,context})=>{
  await expect(page.locator('#offlineStatus')).toContainText('preparado para uso offline');
  await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+ await expect.poll(()=>page.evaluate(async()=>{const keys=await caches.keys();const name=keys.find(k=>k.startsWith('yirmire-docs-shell-'));if(!name)return false;const cache=await caches.open(name);return !!(await cache.match(new URL('./',location.href).href))&&!!(await cache.match(new URL('docs.js',location.href).href))})).toBe(true);
  await context.setOffline(true);
  try{await page.reload();await page.locator('nav.cards [data-panel=merge]').click();await page.locator('#pdfs').setInputFiles({name:'offline.pdf',mimeType:'application/pdf',buffer:await fixture(1)});await page.locator('#mergeRun').click();expect((await output(page)).getPageCount()).toBe(1)}finally{await context.setOffline(false)}
 });
@@ -178,6 +179,8 @@ test('Portuguese OCR works offline after successful online recognition',async({p
  const png=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=1100;c.height=260;const x=c.getContext('2d');x.fillStyle='white';x.fillRect(0,0,c.width,c.height);x.fillStyle='black';x.font='48px Arial';x.fillText('DOCUMENTO DE TESTE',35,90);return c.toDataURL('image/png').split(',')[1]});
  const recognize=async()=>{await page.locator('nav.cards [data-panel=ocr]').click();await page.locator('#ocrFile').setInputFiles({name:'offline-ocr.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});await page.locator('#ocrRun').click();await expect(page.locator('#ocrText')).toHaveValue(/DOCUMENTO DE TESTE/i,{timeout:75000});await expect(page.locator('#ocrRun')).toBeEnabled()};
  await recognize();
+ await expect.poll(()=>page.evaluate(async()=>{const keys=await caches.keys();const name=keys.find(k=>k.startsWith('yirmire-docs-shell-'));if(!name)return false;const cache=await caches.open(name);const urls=(await cache.keys()).map(r=>r.url);return ['tesseract.min.js','worker.min.js','lang/por.traineddata.gz'].every(p=>urls.some(u=>u.endsWith('/ocr-assets/'+p)))&&urls.some(u=>/\/ocr-assets\/core\/.*\.wasm(?:\.js)?$/.test(u))})).toBe(true);
+ await expect.poll(()=>page.evaluate(async()=>{const keys=await caches.keys();const name=keys.find(k=>k.startsWith('yirmire-docs-shell-'));if(!name)return false;const cache=await caches.open(name);return !!(await cache.match(new URL('./',location.href).href))&&!!(await cache.match(new URL('docs.js',location.href).href))})).toBe(true);
  await context.setOffline(true);
  try{await page.reload();await recognize()}finally{await context.setOffline(false)}
 });
