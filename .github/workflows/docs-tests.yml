@@ -1,0 +1,78 @@
+name: Docs browser tests
+on:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts @playwright/test@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - run: sudo apt-get update && sudo apt-get install -y imagemagick
+      - run: bash scripts/build-icons.sh
+      - run: bash scripts/install-ocr.sh
+      - run: bash scripts/install-pdf-engine.sh
+      - run: node --check editor-bootstrap.mjs && node --check docs/pdf-loader.js && node --check docs/navigation.js && node --check docs/perspective.js && node --check docs/ocr.js && node --check docs/sw.js && node --check docs/offline.js && node --check docs/privacy.js && node --check docs/vault.js && node --check docs/profile.js && node --check docs/smart.js && node --check docs/reminders.js && node --check docs/read.js && node --check docs/scan.js && node --check docs/docs.js && node --check app.js && node --check sw.js
+      - run: npx playwright test --config=playwright.config.cjs
+      - name: Independent origin outage validation
+        run: npx playwright test --config=playwright.network.config.cjs
+      - name: Prepare beta distribution
+        run: bash scripts/package-beta.sh
+      - name: Validate packaged distribution
+        run: TEST_DIST=1 npx playwright test tests/distribution.spec.cjs --config=playwright.config.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yirmire-docs-beta
+          path: beta/
+          retention-days: 14
+  dependency-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: bash scripts/audit-dependencies.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dependency-audit
+          path: audit/
+          if-no-files-found: warn
+  compatibility:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    env:
+      TEST_BROWSER: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts @playwright/test@1.58.2
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: sudo apt-get update && sudo apt-get install -y imagemagick
+      - run: bash scripts/build-icons.sh && bash scripts/install-ocr.sh && bash scripts/install-pdf-engine.sh
+      - run: npx playwright test --config=playwright.config.cjs
+      - name: Independent network loss diagnosis
+        if: always()
+        run: npx playwright test --config=playwright.network.config.cjs
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: compatibility-${{ matrix.browser }}-diagnostics
+          path: test-results/
+          if-no-files-found: warn

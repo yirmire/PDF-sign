@@ -5,24 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#2563eb">
   <meta name="description" content="Adicione assinaturas visuais, textos, datas e marcações em PDFs diretamente no navegador.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://unpkg.com https://cdnjs.cloudflare.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://unpkg.com https://cdnjs.cloudflare.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>PDF Signer Pro — Editor local de PDF</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icon-192.png">
   <link rel="stylesheet" href="./styles.css?v=2.1.1">
   <script defer src="./pdf-lib.min.js?v=2.1.1"></script>
-  <script defer src="./pdf.min.js?v=2.1.1"></script>
-  <script defer src="./app.js?v=2.1.1"></script>
+  
+  <script type="module" src="./editor-bootstrap.mjs"></script>
 </head>
 <body>
   <a class="skip-link" href="#workspace">Pular para o editor</a>
+  <p role="note" style="margin:0;padding:10px 16px;background:#e8f3f0;color:#123c46;font-size:.9rem;text-align:center">Beta experimental — utilize apenas documentos fictícios. <a href="./docs/legal.html">Privacidade e termos</a></p>
 
   <header class="app-header">
     <div class="brand" aria-label="PDF Signer Pro">
       <div class="brand-mark" aria-hidden="true">✍</div>
       <div>
         <h1>PDF Signer Pro</h1>
-        <p>Editor local e privado</p>
+        <p>Editor local · beta experimental</p>
       </div>
     </div>
 
@@ -31,7 +32,6 @@
       <button id="btn-install" class="button ghost hidden" type="button">Instalar app</button>
       <button id="btn-undo" class="icon-button" type="button" title="Desfazer (Ctrl+Z)" aria-label="Desfazer" disabled>↶</button>
       <button id="btn-redo" class="icon-button" type="button" title="Refazer (Ctrl+Y)" aria-label="Refazer" disabled>↷</button>
-      <button id="btn-donate" class="button donate" type="button">♥ <span>Apoiar</span></button>
       <button id="btn-download" class="button primary hidden" type="button">
         <span aria-hidden="true">↓</span>
         <span id="btn-download-text">Baixar PDF</span>
@@ -342,20 +342,6 @@
         <button id="btn-cancel-password" class="button ghost" type="button">Cancelar</button>
         <button id="btn-submit-password" class="button primary" type="button">Abrir PDF</button>
       </div>
-    </div>
-  </div>
-
-  <div id="donate-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="donate-modal-title" tabindex="-1">
-    <div class="modal-card donate-card">
-      <div class="donate-heart" aria-hidden="true">♥</div>
-      <h2 id="donate-modal-title">Apoie o projeto</h2>
-      <p>Ajude a manter o editor online, gratuito e evoluindo.</p>
-      <div class="pix-box">
-        <span>Chave PIX — celular</span>
-        <strong id="pix-key">22992614433</strong>
-      </div>
-      <button id="btn-copy-pix" class="button success full" type="button">Copiar chave PIX</button>
-      <button class="button ghost full" type="button" data-close-modal="donate-modal">Fechar</button>
     </div>
   </div>
 
