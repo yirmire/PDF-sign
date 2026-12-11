@@ -27,3 +27,8 @@ Manter noindex e PR em rascunho até autorização. Não publicar por merge simp
 - Responsável pelo produto: Marlon Vieira da Silva. Canal oficial: souyirmire@gmail.com. Minuta atualizada; revisão jurídica ainda necessária.
 - Exigir teste físico em iOS: abrir online, preparar OCR, ativar modo avião, encerrar/reabrir o aplicativo instalado, reconhecer imagem fictícia e gerar PDF; repetir no Safari. Documentar versão do sistema, resultado e eventuais limitações. Não marcar como aprovado sem evidência.
 - A publicação permanece bloqueada por falhas da suíte obrigatória; nenhuma exceção automática foi concedida.
+
+## Evidência registrada em 11/12/2026
+- Netlify: https://yirmiredocs.netlify.app/ — proprietário confirmou as configurações da branch beta/netlify e funcionamento dos endereços da central e apresentação. Relato exploratório, sem evidência individual por ferramenta. O painel indica acesso público; não tratar como beta fechada autenticada.
+- SHA c364e8f9b02166f4d6b8ab2d3fffaa1ddf4c0100: execução 48719695135, Chromium, Firefox e auditoria aprovados; WebKit 26/28, diagnóstico de perda da origem 2/2. Emulação offline ainda falha; não retirar o portão obrigatório.
+- Antes de convites, aprovar meio de acesso restrito sem cobrança ou decidir expressamente por teste público limitado. Não divulgar documentos pessoais, não indexar, não ativar pagamentos. Revisão jurídica e teste físico iOS ainda pendentes.
