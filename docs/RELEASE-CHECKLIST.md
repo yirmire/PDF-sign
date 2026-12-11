@@ -37,3 +37,8 @@ Manter noindex e PR em rascunho até autorização. Não publicar por merge simp
 - Execução 48862124276 (583ff78f34579d1a9f3df413a93decc11ba9c04f): Chromium, Firefox e auditoria aprovados; WebKit 27/29 na suíte principal e 2/2 na perda da origem.
 - Falha de emulação documentada upstream: https://github.com/microsoft/playwright/issues/42775. O mecanismo setOffline pode impedir navegação mesmo quando um service worker fornece resposta local. O resultado é compatível com os erros observados, mas não prova ausência de defeitos na aplicação.
 - Ampliar teste independente para confirmar que a origem está inacessível e reabrir a central em nova aba. Manter os testes originais e o portão de lançamento; não declarar aprovação física em Safari a partir do diagnóstico. Revisar a versão do Playwright quando houver correção upstream.
+
+## Teste físico Android — 11/12/2026
+- O fundador relatou ter concluído todas as oito etapas do roteiro offline na hospedagem Netlify (https://yirmiredocs.netlify.app/docs/). Confirmação de execução autodeclarada, não observação independente. Branch da hospedagem: beta/netlify; SHA servido, versão do Android, navegador e modo PWA não verificados neste relato.
+- Roteiro executado: abertura online, OCR inicial, modo avião com Wi-Fi desligado, fechamento/reabertura, tentativa de gerar recibo, tentativa de juntar PDFs, novo reconhecimento OCR e retorno online.
+- Resultados individuais de reabertura, geração de recibo, junção de PDFs e OCR ainda não informados expressamente. Registrar aprovação ou falha de cada tarefa antes de marcar o teste como aprovado. Não extrapolar para outras ferramentas, instalação PWA ou iOS.
