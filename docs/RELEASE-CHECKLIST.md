@@ -32,3 +32,8 @@ Manter noindex e PR em rascunho até autorização. Não publicar por merge simp
 - Netlify: https://yirmiredocs.netlify.app/ — proprietário confirmou as configurações da branch beta/netlify e funcionamento dos endereços da central e apresentação. Relato exploratório, sem evidência individual por ferramenta. O painel indica acesso público; não tratar como beta fechada autenticada.
 - SHA c364e8f9b02166f4d6b8ab2d3fffaa1ddf4c0100: execução 48719695135, Chromium, Firefox e auditoria aprovados; WebKit 26/28, diagnóstico de perda da origem 2/2. Emulação offline ainda falha; não retirar o portão obrigatório.
 - Antes de convites, aprovar meio de acesso restrito sem cobrança ou decidir expressamente por teste público limitado. Não divulgar documentos pessoais, não indexar, não ativar pagamentos. Revisão jurídica e teste físico iOS ainda pendentes.
+
+## Diagnóstico de compatibilidade — 11/12/2026
+- Execução 48862124276 (583ff78f34579d1a9f3df413a93decc11ba9c04f): Chromium, Firefox e auditoria aprovados; WebKit 27/29 na suíte principal e 2/2 na perda da origem.
+- Falha de emulação documentada upstream: https://github.com/microsoft/playwright/issues/42775. O mecanismo setOffline pode impedir navegação mesmo quando um service worker fornece resposta local. O resultado é compatível com os erros observados, mas não prova ausência de defeitos na aplicação.
+- Ampliar teste independente para confirmar que a origem está inacessível e reabrir a central em nova aba. Manter os testes originais e o portão de lançamento; não declarar aprovação física em Safari a partir do diagnóstico. Revisar a versão do Playwright quando houver correção upstream.
