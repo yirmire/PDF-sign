@@ -1,0 +1,15 @@
+"use strict";
+(()=>{
+const $=id=>document.getElementById(id), max=200000;
+const original=$("smartText"), revised=$("smartRevision"), findings=$("smartFindings"), diff=$("smartDiff");
+const validDate=s=>{const [d,m,y]=s.split("/").map(Number);const t=new Date(Date.UTC(y,m-1,d));return y>=1900&&y<=2199&&t.getUTCFullYear()===y&&t.getUTCMonth()===m-1&&t.getUTCDate()===d};
+function display(title,values){const h=document.createElement("h3");h.textContent=title;findings.append(h);const ul=document.createElement("ul");for(const v of values.slice(0,100)){const li=document.createElement("li");li.textContent=v;ul.append(li)}if(!values.length){const li=document.createElement("li");li.textContent="Nenhuma ocorrência encontrada.";ul.append(li)}if(values.length>100){const li=document.createElement("li");li.textContent="Exibindo as primeiras 100 ocorrências.";ul.append(li)}findings.append(ul)}
+$("smartImport").onclick=()=>{const s=$("readText").value;if(s.length>max){findings.textContent="Texto acima do limite de 200 mil caracteres. Copie um trecho.";return}original.value=s;findings.textContent=s?"Texto importado.":"Extraia um texto no leitor primeiro.";diff.textContent=""};
+$("smartAnalyze").onclick=()=>{findings.replaceChildren();const s=original.value;if(!s.trim()||s.length>max){findings.textContent="Informe texto de até 200 mil caracteres.";return}const dates=[...s.matchAll(/\b\d{2}\/\d{2}\/\d{4}\b/g)].map(m=>m[0]).filter(validDate);const money=[...s.matchAll(/R\$\s*(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{2})?(?![\d.,])/g)].map(m=>m[0]);display("Datas encontradas",[...new Set(dates)]);display("Valores encontrados",[...new Set(money)]);};
+const lines=s=>s.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+function counts(a){const m=new Map();for(const x of a)m.set(x,(m.get(x)||0)+1);return m}
+function unmatched(a,b){const m=counts(b),out=[];for(const x of a){const n=m.get(x)||0;if(n)m.set(x,n-1);else out.push(x)}return out}
+$("smartCompare").onclick=()=>{if(!original.value.trim()||!revised.value.trim()||original.value.length>max||revised.value.length>max){diff.textContent="Informe as duas versões, com até 200 mil caracteres cada.";return}const a=lines(original.value),b=lines(revised.value),removed=unmatched(a,b),added=unmatched(b,a);const section=(label,x)=>label+" ("+x.length+")\n"+(x.slice(0,100).map(v=>"• "+v.slice(0,1000)).join("\n")||"Nenhum")+(x.length>100?"\n[Lista limitada a 100 itens]":"");diff.textContent=section("Trechos removidos ou modificados",removed)+"\n\n"+section("Trechos adicionados ou modificados",added)+(a.join("\n")!==b.join("\n")&&!removed.length&&!added.length?"\n\nA ordem dos trechos mudou.":"")};
+$("smartClear").onclick=()=>{original.value=revised.value="";findings.replaceChildren();diff.textContent=""};
+for(const e of [original,revised])e.addEventListener("input",()=>{findings.replaceChildren();diff.textContent=""});
+})();

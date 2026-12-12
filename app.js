@@ -2,7 +2,7 @@
   'use strict';
 
   const MAX_FILE_SIZE = 40 * 1024 * 1024;
-  const PDFJS_VERSION = '3.4.120';
+  const PDFJS_VERSION = '6.5.438';
   const LOCAL_SIGNATURE_KEY = 'pdf-signer-pro.signature.v2';
   const MIN_ZOOM = 0.25;
   const MAX_ZOOM = 3;
@@ -12,6 +12,7 @@
     pdfBytes: null,
     pdfFile: null,
     pdfDoc: null,
+    documentTask: null,
     loadingTask: null,
     passwordUpdate: null,
     numPages: 0,
@@ -50,7 +51,7 @@
 
   const refs = {};
 
-  document.addEventListener('DOMContentLoaded', init);
+  
 
   function init() {
     cacheRefs();
@@ -61,7 +62,7 @@
       return;
     }
 
-    window.pdfjsLib.GlobalWorkerOptions.workerSrc = './pdf.worker.min.js?v=2.1.1';
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = './docs/pdf-engine/pdf.worker.min.mjs';
 
     configureSignatureCanvas();
     bindEvents();
@@ -91,7 +92,6 @@
       installButton: $('#btn-install'),
       undoButton: $('#btn-undo'),
       redoButton: $('#btn-redo'),
-      donateButton: $('#btn-donate'),
       pdfCanvas: $('#pdf-canvas'),
       viewportContainer: $('#viewport-container'),
       renderWrapper: $('#pdf-render-wrapper'),
@@ -167,9 +167,6 @@
       pdfPassword: $('#pdf-password'),
       submitPassword: $('#btn-submit-password'),
       cancelPassword: $('#btn-cancel-password'),
-      donateModal: $('#donate-modal'),
-      copyPix: $('#btn-copy-pix'),
-      pixKey: $('#pix-key'),
       loadingOverlay: $('#loading-overlay'),
       loadingTitle: $('#loading-title'),
       loadingDetail: $('#loading-detail'),
@@ -261,8 +258,6 @@
     refs.redoButton.addEventListener('click', redo);
     refs.downloadButton.addEventListener('click', exportPdf);
     refs.shareButton.addEventListener('click', shareLastExport);
-    refs.donateButton.addEventListener('click', () => openModal('donate-modal'));
-    refs.copyPix.addEventListener('click', copyPixKey);
 
     $$('[data-close-modal]').forEach((button) => {
       button.addEventListener('click', () => closeModal(button.dataset.closeModal));
@@ -324,7 +319,7 @@
       if (!hasPdfHeader(buffer)) throw new Error('O arquivo não possui um cabeçalho PDF válido.');
 
       if (state.pdfDoc) {
-        try { await state.pdfDoc.destroy(); } catch (_) { /* noop */ }
+        try { await state.documentTask?.destroy(); } catch (_) { /* noop */ }
       }
 
       state.pdfBytes = buffer;
@@ -338,7 +333,7 @@
       state.lastExportHash = null;
       refs.shareButton.classList.add('hidden');
 
-      const loadingTask = window.pdfjsLib.getDocument({ data: buffer.slice(0) });
+      const loadingTask = window.pdfjsLib.getDocument({ data: buffer.slice(0), isEvalSupported: false });
       state.loadingTask = loadingTask;
 
       loadingTask.onPassword = (updatePassword, reason) => {
@@ -352,6 +347,7 @@
       };
 
       state.pdfDoc = await loadingTask.promise;
+      state.documentTask = loadingTask;
       state.numPages = state.pdfDoc.numPages;
       pro.plan = Array.from({length:state.numPages},(_,i)=>({source:i+1,rotation:0,included:true}));
       pro.exported = null;
@@ -405,12 +401,13 @@
       try { await state.loadingTask.destroy(); } catch (_) { /* noop */ }
     }
     if (state.pdfDoc) {
-      try { await state.pdfDoc.destroy(); } catch (_) { /* noop */ }
+      try { await state.documentTask?.destroy(); } catch (_) { /* noop */ }
     }
 
     state.pdfBytes = null;
     state.pdfFile = null;
     state.pdfDoc = null;
+    state.documentTask = null;
     state.loadingTask = null;
     state.passwordUpdate = null;
     state.numPages = 0;
@@ -1751,24 +1748,6 @@
       .filter((element) => !element.classList.contains('hidden') && element.offsetParent !== null);
   }
 
-  async function copyPixKey() {
-    const key = refs.pixKey.textContent.trim();
-    try {
-      await navigator.clipboard.writeText(key);
-    } catch (_) {
-      const area = document.createElement('textarea');
-      area.value = key;
-      area.style.position = 'fixed';
-      area.style.opacity = '0';
-      document.body.appendChild(area);
-      area.select();
-      document.execCommand('copy');
-      area.remove();
-    }
-    refs.copyPix.textContent = 'Chave copiada!';
-    setTimeout(() => { refs.copyPix.textContent = 'Copiar chave PIX'; }, 1800);
-  }
-
   function installPwa() {
     if (!state.deferredInstallPrompt) return;
     state.deferredInstallPrompt.prompt();
@@ -1941,13 +1920,13 @@
 
   // v2.1: non-destructive output plan, local drafts and verified exports.
   const pro = {plan:[],baseline:null,exported:null,pan:false,saveTimer:null,documentEpoch:0,restoring:false,
-    draftEnabled:true,pendingDraft:null,batch:null,batchToken:0,previewDoc:null,previewToken:0,previewTask:null,organizing:[],template:null,ready:false};
+    draftEnabled:false,pendingDraft:null,batch:null,batchToken:0,previewDoc:null,previewLoadingTask:null,previewToken:0,previewTask:null,organizing:[],template:null,ready:false};
   function isDirty(){return Boolean(state.pdfDoc && pro.baseline !== null && serializeElements()!==pro.baseline)}
   function safeAction(fn){return async (...args)=>{try{await fn(...args)}catch(e){console.error(e);showToast(e.message || 'Não foi possível concluir. Suas alterações continuam aqui.','error',7000)}}}
   function initPro(){
     refs.toolsPanel.insertAdjacentHTML('afterend',`<section class="panel pro-panel"><div class="panel-heading"><h2>Seu fluxo de trabalho</h2><span class="pro-version">v2.1.1</span></div>
       <div class="pro-actions"><button id="pro-preview" class="button primary">Visualizar resultado</button><button id="pro-pages" class="button ghost">Organizar páginas</button><button id="pro-templates" class="button ghost">Modelos de preenchimento</button><button id="pro-pan" class="button ghost" aria-pressed="false">Modo: editar elementos</button></div>
-      <label class="checkbox-row"><input type="checkbox" id="draft-enabled" checked><span>Salvar rascunho neste dispositivo</span></label><p class="pro-note">Inclui o PDF e suas assinaturas. Evite ativar em computadores compartilhados.</p><p id="draft-status" class="pro-note" role="status">Salvamento local ativado</p><div class="pro-actions"><button id="draft-restore" class="button secondary hidden">Recuperar rascunho</button><button id="draft-delete" class="button ghost small">Apagar rascunho salvo</button></div>
+      <label class="checkbox-row"><input type="checkbox" id="draft-enabled"><span>Salvar rascunho neste dispositivo</span></label><p class="pro-note">Inclui o PDF e suas assinaturas. Evite ativar em computadores compartilhados.</p><p id="draft-status" class="pro-note" role="status">Salvamento local desativado</p><div class="pro-actions"><button id="draft-restore" class="button secondary hidden">Recuperar rascunho</button><button id="draft-delete" class="button ghost small">Apagar rascunho salvo</button></div>
       <div id="update-banner" class="pro-banner hidden">Há uma atualização disponível. <button id="apply-update" class="button small secondary">Atualizar</button></div></section>`);
     refs.propertiesPanel.insertAdjacentHTML('beforeend',`<div class="pro-selection"><button id="pro-batch" class="button secondary full">Aplicar em várias páginas</button><div class="pro-actions"><button id="pro-lock" class="button ghost small">Bloquear posição</button><button id="pro-center" class="button ghost small">Centralizar na horizontal</button></div><p class="pro-note">Setas: ajuste fino · Shift + seta: 10 px. Guias de centro ao arrastar.</p></div>`);
     document.body.insertAdjacentHTML('beforeend',`<nav class="pro-mobile" aria-label="Ações rápidas"><button id="mobile-sign" class="button ghost">✍ Assinar</button><button id="mobile-pan" class="button ghost">Navegar</button><button id="mobile-preview" class="button primary">Conferir PDF</button></nav>`);
@@ -1965,7 +1944,7 @@
     $('#pages-apply').onclick=()=>{if(!pro.organizing.some(p=>p.included)){showToast('Mantenha pelo menos uma página.','error');return}pro.plan=structuredCloneSafe(pro.organizing);commitHistory();closeModal('pages-modal');showToast('Organização salva. Confira a ordem final em Visualizar resultado.')};
     $('#preview-page').onchange=safeAction(renderExportPreview);$('#preview-download').onclick=()=>{if(pro.exported!==serializeElements()){showToast('O documento mudou. Gere uma nova prévia.','error');return}downloadBlob(state.lastExportBlob,state.lastExportName);pro.baseline=pro.exported;closeModal('preview-modal');updateProUI();showToast('PDF conferido baixado.')};
     $('#template-save').onclick=safeAction(saveTemplate);$('#template-apply').onclick=safeAction(applyTemplate);
-    try{pro.draftEnabled=localStorage.getItem('pdf-sign.drafts-enabled')!=='false'}catch{}
+    try{pro.draftEnabled=localStorage.getItem('pdf-sign.drafts-enabled')==='true'}catch{}
     $('#draft-enabled').checked=pro.draftEnabled;
     if(!pro.draftEnabled)$('#draft-status').textContent='Salvamento local desativado.';
     refs.outputName.addEventListener('input',scheduleDraft);
@@ -2026,12 +2005,12 @@
   }
   async function validateExport(bytes,count){
     showLoading('Conferindo o PDF…','Verificando abertura e renderização antes de liberar o arquivo.');
-    const doc=await window.pdfjsLib.getDocument({data:bytes.slice(0)}).promise;
-    try{if(doc.numPages!==count)throw new Error('A quantidade de páginas exportadas não confere.');for(let n=1;n<=count;n++){const page=await doc.getPage(n),v=page.getViewport({scale:.2}),c=document.createElement('canvas');c.width=Math.ceil(v.width);c.height=Math.ceil(v.height);await page.render({canvasContext:c.getContext('2d'),viewport:v}).promise;page.cleanup();refs.loadingDetail.textContent=`Página ${n} de ${count} conferida.`}}finally{await doc.destroy()}
+    const task=window.pdfjsLib.getDocument({data:bytes.slice(0),isEvalSupported:false});
+    try{const doc=await task.promise;if(doc.numPages!==count)throw new Error('A quantidade de páginas exportadas não confere.');for(let n=1;n<=count;n++){const page=await doc.getPage(n),v=page.getViewport({scale:.2}),c=document.createElement('canvas');c.width=Math.ceil(v.width);c.height=Math.ceil(v.height);await page.render({canvasContext:c.getContext('2d'),viewport:v}).promise;page.cleanup();refs.loadingDetail.textContent=`Página ${n} de ${count} conferida.`}}finally{await task.destroy()}
   }
   async function showExportPreview(bytes){
     if(pro.previewTask){try{pro.previewTask.cancel();await pro.previewTask.promise}catch{}}
-    if(pro.previewDoc)await pro.previewDoc.destroy();pro.previewDoc=await window.pdfjsLib.getDocument({data:bytes.slice(0)}).promise;
+    if(pro.previewLoadingTask)await pro.previewLoadingTask.destroy();pro.previewDoc=null;pro.previewLoadingTask=window.pdfjsLib.getDocument({data:bytes.slice(0),isEvalSupported:false});pro.previewDoc=await pro.previewLoadingTask.promise;
     $('#preview-page').replaceChildren();for(let n=1;n<=pro.previewDoc.numPages;n++){const o=document.createElement('option');o.value=n;o.textContent=`${n} de ${pro.previewDoc.numPages}`;$('#preview-page').append(o)}openModal('preview-modal');await renderExportPreview();
   }
   async function renderExportPreview(){
@@ -2048,11 +2027,12 @@
   }
   async function restoreDraft(){
     const d=await dbAction('get','draft');if(!d)throw new Error('Não há rascunho salvo.');if(isDirty()&&!confirm('Substituir as alterações atuais pelo rascunho salvo?'))return;
-    pro.restoring=true;try{await loadPdfFile(new File([d.bytes],d.name,{type:'application/pdf'}));if(!state.pdfDoc)throw new Error('Não foi possível abrir o rascunho.');const snap=JSON.parse(d.snapshot);state.elements=snap.elements;pro.plan=snap.plan;refs.outputName.value=d.outputName;resetHistory();await renderPage(clamp(d.currentPage||1,1,state.numPages));updateUI();$('#draft-status').textContent='Rascunho recuperado. Salvamento local ativado.';showToast('Rascunho recuperado. Confira o documento antes de baixar.')}finally{pro.restoring=false}
+    pro.restoring=true;try{await loadPdfFile(new File([d.bytes],d.name,{type:'application/pdf'}));if(!state.pdfDoc)throw new Error('Não foi possível abrir o rascunho.');const snap=JSON.parse(d.snapshot);state.elements=snap.elements;pro.plan=snap.plan;refs.outputName.value=d.outputName;resetHistory();await renderPage(clamp(d.currentPage||1,1,state.numPages));updateUI();$('#draft-status').textContent=pro.draftEnabled?'Rascunho recuperado. Salvamento local ativado.':'Rascunho recuperado. Salvamento automático desativado.';showToast('Rascunho recuperado. Confira o documento antes de baixar.')}finally{pro.restoring=false}
   }
   async function openTemplates(){pro.template=null;$('#template-apply').disabled=true;$('#template-preview').replaceChildren();$('#template-warning').textContent='';await listTemplates();openModal('templates-modal')}
   async function listTemplates(){const templates=await dbAction('get','templates')||[];const list=$('#templates-list');list.replaceChildren();if(!templates.length){const p=document.createElement('p');p.className='pro-note';p.textContent='Nenhum modelo salvo ainda.';list.append(p)}templates.forEach(t=>{const row=document.createElement('div');row.className='pro-page-row';const name=document.createElement('span');name.textContent=t.name;const btn=document.createElement('button');btn.className='button secondary small';btn.textContent='Conferir';btn.onclick=safeAction(async()=>{pro.template=t;$('#template-preview').replaceChildren();const copies=[];for(const e of t.elements)copies.push(await fitClone(e,state.currentPage));pro.templateCopies=copies;await miniPreview($('#template-preview'),state.currentPage,[...state.elements.filter(e=>e.page===state.currentPage),...copies]);$('#template-warning').textContent=`${copies.length} elemento(s) serão adicionados à página ${state.currentPage}. Revise datas, nomes e valores antes de baixar.`;$('#template-apply').disabled=false});const del=document.createElement('button');del.className='button ghost small';del.textContent='Apagar';del.setAttribute('aria-label','Apagar modelo '+t.name);del.onclick=safeAction(async()=>{if(!confirm('Apagar este modelo e suas assinaturas salvas?'))return;await dbAction('put','templates',templates.filter(x=>x.id!==t.id));pro.template=null;$('#template-apply').disabled=true;$('#template-preview').replaceChildren();await listTemplates()});row.append(name,btn,del);list.append(row)})}
   async function saveTemplate(){const name=$('#template-name').value.trim();const elements=state.elements.filter(e=>e.page===state.currentPage);if(!name)throw new Error('Dê um nome ao modelo.');if(!elements.length)throw new Error('Adicione elementos à página antes de salvar um modelo.');const templates=await dbAction('get','templates')||[];if(templates.length>=20)throw new Error('Limite de 20 modelos. Apague um modelo para continuar.');templates.push({id:makeId(),name,elements:structuredCloneSafe(elements)});await dbAction('put','templates',templates);$('#template-name').value='';await listTemplates();showToast('Modelo salvo somente neste dispositivo.')}
   async function applyTemplate(){if(!pro.template)return;state.elements.push(...pro.templateCopies);commitHistory();renderOverlays();closeModal('templates-modal');showToast('Modelo aplicado. Você pode desfazer a operação.')}
 
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded', init, {once:true});else init();
 })();

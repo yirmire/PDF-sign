@@ -1,0 +1,2 @@
+const {defineConfig}=require('@playwright/test');
+module.exports=defineConfig({testDir:'./network-tests',workers:1,use:{baseURL:'http://127.0.0.1:8081',browserName:process.env.TEST_BROWSER||'chromium'},webServer:{command:'python3 tests/network-server.py',url:'http://127.0.0.1:8081',reuseExistingServer:false}});
