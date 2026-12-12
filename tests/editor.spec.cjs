@@ -25,3 +25,14 @@ test('editor modern PDF engine loads renders signs and exports',async({page})=>{
 test('editor mobile viewport has no horizontal page overflow',async({page})=>{
  await page.setViewportSize({width:390,height:844});await load(page);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
+
+test('editor requires explicit consent for persistent local drafts',async({page})=>{
+ await load(page);const enabled=page.locator('#draft-enabled');
+ await expect(enabled).not.toBeChecked();expect(await page.evaluate(()=>localStorage.getItem('pdf-sign.drafts-enabled'))).toBeNull();
+ await expect(page.locator('#draft-restore')).toBeHidden();
+ await enabled.check();await expect(page.locator('#draft-status')).toContainText('Rascunho salvo',{timeout:10000});
+ expect(await page.evaluate(()=>localStorage.getItem('pdf-sign.drafts-enabled'))).toBe('true');
+ await page.reload();await expect(page.locator('#draft-restore')).toBeVisible();await expect(page.locator('#draft-enabled')).toBeChecked();
+ await page.locator('#draft-enabled').uncheck();await expect(page.locator('#draft-status')).toContainText('rascunho removido');await expect(page.locator('#draft-restore')).toBeHidden();
+ await page.reload();await expect(page.locator('#draft-enabled')).not.toBeChecked();await expect(page.locator('#draft-restore')).toBeHidden();
+});

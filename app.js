@@ -92,7 +92,6 @@
       installButton: $('#btn-install'),
       undoButton: $('#btn-undo'),
       redoButton: $('#btn-redo'),
-      donateButton: $('#btn-donate'),
       pdfCanvas: $('#pdf-canvas'),
       viewportContainer: $('#viewport-container'),
       renderWrapper: $('#pdf-render-wrapper'),
@@ -168,9 +167,6 @@
       pdfPassword: $('#pdf-password'),
       submitPassword: $('#btn-submit-password'),
       cancelPassword: $('#btn-cancel-password'),
-      donateModal: $('#donate-modal'),
-      copyPix: $('#btn-copy-pix'),
-      pixKey: $('#pix-key'),
       loadingOverlay: $('#loading-overlay'),
       loadingTitle: $('#loading-title'),
       loadingDetail: $('#loading-detail'),
@@ -262,8 +258,6 @@
     refs.redoButton.addEventListener('click', redo);
     refs.downloadButton.addEventListener('click', exportPdf);
     refs.shareButton.addEventListener('click', shareLastExport);
-    refs.donateButton.addEventListener('click', () => openModal('donate-modal'));
-    refs.copyPix.addEventListener('click', copyPixKey);
 
     $$('[data-close-modal]').forEach((button) => {
       button.addEventListener('click', () => closeModal(button.dataset.closeModal));
@@ -1752,24 +1746,6 @@
   function getFocusableElements(root) {
     return $$('button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])', root)
       .filter((element) => !element.classList.contains('hidden') && element.offsetParent !== null);
-  }
-
-  async function copyPixKey() {
-    const key = refs.pixKey.textContent.trim();
-    try {
-      await navigator.clipboard.writeText(key);
-    } catch (_) {
-      const area = document.createElement('textarea');
-      area.value = key;
-      area.style.position = 'fixed';
-      area.style.opacity = '0';
-      document.body.appendChild(area);
-      area.select();
-      document.execCommand('copy');
-      area.remove();
-    }
-    refs.copyPix.textContent = 'Chave copiada!';
-    setTimeout(() => { refs.copyPix.textContent = 'Copiar chave PIX'; }, 1800);
   }
 
   function installPwa() {
