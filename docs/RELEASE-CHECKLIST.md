@@ -42,3 +42,17 @@ Manter noindex e PR em rascunho até autorização. Não publicar por merge simp
 - O fundador relatou ter concluído todas as oito etapas do roteiro offline na hospedagem Netlify (https://yirmiredocs.netlify.app/docs/). Confirmação de execução autodeclarada, não observação independente. Branch da hospedagem: beta/netlify; SHA servido, versão do Android, navegador e modo PWA não verificados neste relato.
 - Roteiro executado: abertura online, OCR inicial, modo avião com Wi-Fi desligado, fechamento/reabertura, tentativa de gerar recibo, tentativa de juntar PDFs, novo reconhecimento OCR e retorno online.
 - Resultados individuais de reabertura, geração de recibo, junção de PDFs e OCR ainda não informados expressamente. Registrar aprovação ou falha de cada tarefa antes de marcar o teste como aprovado. Não extrapolar para outras ferramentas, instalação PWA ou iOS.
+
+## Aprovação do teste físico offline Android — confirmação em 12/12/2026
+Teste realizado em 11/12/2026 pelo fundador, na hospedagem Netlify (https://yirmiredocs.netlify.app/docs/). O fundador confirmou expressamente em 12/12/2026 que todas as quatro operações abaixo funcionaram corretamente no modo avião.
+
+| Operação | Resultado |
+| --- | --- |
+| Reabertura da central sem internet | Aprovada |
+| Criação de recibo offline | Aprovada |
+| Junção de PDFs offline | Aprovada |
+| Reconhecimento de texto OCR offline após preparação online | Aprovada |
+
+- Resultado: 4/4 operações confirmadas; validação física offline inicial Android aprovada por relato do fundador.
+- SHA efetivamente servido, versão do navegador, versão do Android e modo de instalação PWA não foram confirmados. Não extrapolar para o restante da suíte manual Android, iOS ou revisões posteriores do código.
+- Manter pendentes a validação física iOS, os testes manuais restantes, a revisão jurídica e de segurança e os portões automatizados de lançamento. Nenhuma autorização de publicação comercial decorre deste registro.
