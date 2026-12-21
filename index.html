@@ -8,8 +8,9 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://unpkg.com https://cdnjs.cloudflare.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>Yirmire PDF — Editor local de PDF</title>
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./icon-192.png">
-  <link rel="stylesheet" href="./styles.css?v=3.1">
+  <link rel="apple-touch-icon" href="./docs/icon-192.png">
+  <script src="./docs/editor-theme.js"></script>
+  <link rel="stylesheet" href="./styles.css?v=3.1.1">
   <script defer src="./pdf-lib.min.js?v=2.1.1"></script>
   
   <script type="module" src="./editor-bootstrap.mjs"></script>
@@ -29,6 +30,7 @@
 
     <div class="header-actions">
       <a class="button ghost workspace-return" href="./docs/">Central de ferramentas</a>
+      <label class="editor-theme-label"><span>Aparência</span><select id="editor-theme" aria-label="Aparência do editor"><option value="system">Sistema</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label>
       <span class="privacy-chip" title="O documento é processado no seu navegador">🔒 Processamento local</span>
       <button id="btn-install" class="button ghost hidden" type="button">Instalar app</button>
       <button id="btn-undo" class="icon-button" type="button" title="Desfazer (Ctrl+Z)" aria-label="Desfazer" disabled>↶</button>
