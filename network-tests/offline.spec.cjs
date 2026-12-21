@@ -28,3 +28,16 @@ test('Portuguese OCR survives real origin connection loss',async({page,request})
  await request.post('/__test_network/off');
  try{await page.reload({waitUntil:'domcontentloaded'});await recognize()}finally{await request.post('/__test_network/on')}
 });
+
+test('prepared editor opens when origin becomes unavailable',async({page,request,context})=>{
+ test.setTimeout(90000);
+ await page.goto('/docs/');
+ await page.waitForFunction(()=>navigator.serviceWorker.controller?.scriptURL.endsWith('/docs/sw.js'));
+ await page.locator('#workspace-prepare-editor').click();
+ await expect(page.locator('#workspace-editor-status')).toContainText('Recursos do editor preparados',{timeout:40000});
+ await request.post('/__test_network/off');
+ try{
+  const editor=await context.newPage();
+  try{await editor.goto('/index.html',{waitUntil:'domcontentloaded'});await expect(editor.getByRole('heading',{name:'Yirmire PDF'})).toBeVisible();await editor.waitForFunction(()=>window.pdfjsLib?.version==='6.5.438');const d=await PDFDocument.create();d.addPage();await editor.locator('#pdf-input').setInputFiles({name:'ficticio.pdf',mimeType:'application/pdf',buffer:Buffer.from(await d.save())});await expect(editor.locator('#pdf-viewer')).toBeVisible();await expect(editor.locator('#tool-signature')).toBeEnabled()}finally{await editor.close()}
+ }finally{await request.post('/__test_network/on')}
+});
