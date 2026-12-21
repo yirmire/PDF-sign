@@ -44,3 +44,22 @@ test('editor retains workspace brand and return path',async({page})=>{
  await page.getByRole('link',{name:'Central de ferramentas'}).click();
  await expect(page.locator('#workspace-shortcuts .shortcut')).toHaveCount(4);
 });
+
+test('editor and central share theme and installed app manifest',async({page})=>{
+ await page.goto('/docs/');
+ await page.locator('#workspace-theme').selectOption('dark');
+ const manifest=await page.locator('link[rel=manifest]').getAttribute('href');
+ const manifestUrl=new URL(manifest,page.url()).href;
+ const response=await page.request.get(manifestUrl);expect(response.ok()).toBeTruthy();
+ const data=await response.json();expect(data.name).toBe('Yirmire Docs');
+ expect(new URL(data.start_url,manifestUrl).pathname).toBe('/docs/');
+ expect(new URL(data.scope,manifestUrl).pathname).toBe('/');
+ await page.locator('nav.cards a[href="../index.html"]').click();
+ await expect(page.locator('html')).toHaveAttribute('data-workspace-theme','dark');
+ await expect(page.locator('#editor-theme')).toHaveValue('dark');
+ expect(new URL(await page.locator('link[rel=manifest]').getAttribute('href'),page.url()).href).toBe(manifestUrl);
+ await page.locator('#editor-theme').selectOption('light');
+ await expect(page.locator('html')).toHaveAttribute('data-workspace-theme','light');
+ await page.getByRole('link',{name:'Central de ferramentas'}).click();
+ await expect(page.locator('#workspace-theme')).toHaveValue('light');
+});
