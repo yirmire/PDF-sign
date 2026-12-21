@@ -604,3 +604,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
  .pro-has-document .toast-region { bottom:calc(90px + env(safe-area-inset-bottom)); }
 }
 body:has(.modal:not(.hidden)) .toast-region { top:12px; bottom:auto; }
+
+/* Yirmire PDF — shared brand accents; document canvas colors remain unchanged. */
+:root{--primary:#087178;--primary-dark:#075c68;--primary-soft:#e1f3ee;--bg:#f3f7f6;--line:#dce7e4}
+.brand-mark{background:#123c46;box-shadow:none;object-fit:contain;flex-shrink:0}.workspace-return{text-decoration:none;font-size:12px}.button.primary{box-shadow:0 8px 18px #08717825}.button.secondary{border-color:#a9d2c9}
+@media(max-width:600px){.workspace-return{min-height:36px;padding:6px 10px}}
