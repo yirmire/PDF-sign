@@ -16,3 +16,6 @@ Processamento local; hospedagem pode registrar acessos. Perfil opcional em local
 - Revisão independente de criptografia e remoção de dados.
 - Definir responsável, canal de privacidade, política definitiva e revisão LGPD.
 - Validar distribuição, domínio, ícones PWA e metadados; remover noindex somente após autorização de publicação.
+
+## Premium Experience 3.1
+A central e o editor apontam para o mesmo manifesto, com início em /docs/ e escopo na raiz da hospedagem do projeto. Os service workers da central e editor permanecem independentes para reduzir riscos de migração de cache; o botão em Ajustes prepara e verifica os recursos do editor. Instalações anteriores podem continuar separadas dependendo do navegador. Testar migração, abertura em modo instalado e offline em aparelhos físicos antes de anunciar unificação completa. A preferência de tema é compartilhada localmente; páginas e superfícies de assinatura não são invertidas. Não há armazenamento novo de documentos nem cobrança.

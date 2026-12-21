@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#2563eb">
+  <meta name="theme-color" content="#123c46">
   <meta name="description" content="Adicione assinaturas visuais, textos, datas e marcações em PDFs diretamente no navegador.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://unpkg.com https://cdnjs.cloudflare.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
-  <title>PDF Signer Pro — Editor local de PDF</title>
+  <title>Yirmire PDF — Editor local de PDF</title>
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./icon-192.png">
-  <link rel="stylesheet" href="./styles.css?v=2.1.1">
+  <link rel="apple-touch-icon" href="./docs/icon-192.png">
+  <script src="./docs/editor-theme.js"></script>
+  <link rel="stylesheet" href="./styles.css?v=3.1.1">
   <script defer src="./pdf-lib.min.js?v=2.1.1"></script>
   
   <script type="module" src="./editor-bootstrap.mjs"></script>
@@ -19,15 +20,17 @@
   <p role="note" style="margin:0;padding:10px 16px;background:#e8f3f0;color:#123c46;font-size:.9rem;text-align:center">Beta experimental — utilize apenas documentos fictícios. <a href="./docs/legal.html">Privacidade e termos</a></p>
 
   <header class="app-header">
-    <div class="brand" aria-label="PDF Signer Pro">
-      <div class="brand-mark" aria-hidden="true">✍</div>
+    <div class="brand" aria-label="Yirmire PDF">
+      <img class="brand-mark" src="./docs/brand.svg" width="44" height="44" alt="">
       <div>
-        <h1>PDF Signer Pro</h1>
+        <h1>Yirmire PDF</h1>
         <p>Editor local · beta experimental</p>
       </div>
     </div>
 
     <div class="header-actions">
+      <a class="button ghost workspace-return" href="./docs/">Central de ferramentas</a>
+      <label class="editor-theme-label"><span>Aparência</span><select id="editor-theme" aria-label="Aparência do editor"><option value="system">Sistema</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label>
       <span class="privacy-chip" title="O documento é processado no seu navegador">🔒 Processamento local</span>
       <button id="btn-install" class="button ghost hidden" type="button">Instalar app</button>
       <button id="btn-undo" class="icon-button" type="button" title="Desfazer (Ctrl+Z)" aria-label="Desfazer" disabled>↶</button>
