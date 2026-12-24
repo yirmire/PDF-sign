@@ -1,0 +1,10 @@
+/* Page organizer: bounded thumbnails, keyboard-operable controls and responsive layout. */
+.page-organizer-list{list-style:none;padding:0;display:grid;gap:12px}
+.page-organizer-row{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;gap:16px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.page-organizer-thumb{width:112px;height:112px;display:grid;place-items:center;background:var(--bg);border-radius:9px;overflow:hidden}
+.page-organizer-thumb img{max-width:84px;max-height:84px;object-fit:contain;background:white;box-shadow:0 2px 8px #0002}
+.page-organizer-row small{display:block;color:var(--muted);margin:4px 0}
+.page-organizer-actions{display:flex;flex-wrap:wrap;gap:4px}
+.workspace .page-organizer-actions button{font-size:13px;min-height:44px;margin:0}
+.page-organizer-downloads{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+@media(max-width:480px){.page-organizer-row{grid-template-columns:76px minmax(0,1fr);gap:9px;padding:9px}.page-organizer-thumb{width:76px;height:76px}.page-organizer-thumb img{max-width:62px;max-height:62px}.workspace .page-organizer-actions button{padding:6px 9px;font-size:12px}}
