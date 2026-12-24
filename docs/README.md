@@ -19,3 +19,6 @@ Processamento local; hospedagem pode registrar acessos. Perfil opcional em local
 
 ## Premium Experience 3.1
 A central e o editor apontam para o mesmo manifesto, com início em /docs/ e escopo na raiz da hospedagem do projeto. Os service workers da central e editor permanecem independentes para reduzir riscos de migração de cache; o botão em Ajustes prepara e verifica os recursos do editor. Instalações anteriores podem continuar separadas dependendo do navegador. Testar migração, abertura em modo instalado e offline em aparelhos físicos antes de anunciar unificação completa. A preferência de tema é compartilhada localmente; páginas e superfícies de assinatura não são invertidas. Não há armazenamento novo de documentos nem cobrança.
+
+## PDF Professional 3.2 — primeira etapa
+Organizar páginas: miniaturas locais, ordem por botões, rotação adicional, exclusão com restauração da seleção original e exportação de nova cópia PDF. Exportação de uma página por vez em PNG/JPEG (máximo de 1800 px no maior lado, escala limitada a 3). Limite inicial de 50 páginas e 40 MB; sem armazenamento persistente ou envio de arquivos. PDFs protegidos, formulários e assinaturas digitais não são preservados como garantia. Compressão e exportação em lote não implementadas. Validar em dispositivos físicos e nos três navegadores antes de publicar.
