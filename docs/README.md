@@ -22,3 +22,6 @@ A central e o editor apontam para o mesmo manifesto, com início em /docs/ e esc
 
 ## PDF Professional 3.2 — primeira etapa
 Organizar páginas: miniaturas locais, ordem por botões, rotação adicional, exclusão com restauração da seleção original e exportação de nova cópia PDF. Exportação de uma página por vez em PNG/JPEG (máximo de 1800 px no maior lado, escala limitada a 3). Limite inicial de 50 páginas e 40 MB; sem armazenamento persistente ou envio de arquivos. PDFs protegidos, formulários e assinaturas digitais não são preservados como garantia. Compressão e exportação em lote não implementadas. Validar em dispositivos físicos e nos três navegadores antes de publicar.
+
+## PDF Professional 3.2.1 — Compressão
+O modo estrutural regrava com object streams sem rasterizar, mas não garante preservação de assinaturas digitais ou formulários. Três perfis por imagem exigem consentimento explícito e rasterizam páginas em JPEG, perdendo texto pesquisável e recursos interativos. Limites: 40 MB, até 300 páginas estruturais ou 30 rasterizadas, canvas de até 4 megapixels. Compara bytes reais e só oferece download se houver redução. O original não é alterado. Cancelamento cooperativo entre etapas; processamento pesado pode atrasar a resposta ao botão. Validar em aparelhos físicos. Não há garantia de redução para todo PDF.
